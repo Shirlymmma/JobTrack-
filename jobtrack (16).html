@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTrack</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f7f6f3;--bg3:#eeecea;
+  --bd:rgba(0,0,0,.09);--bd2:rgba(0,0,0,.16);
+  --t1:#1a1916;--t2:#6b6860;--t3:#a09d98;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --green:#3B6D11;--green-bg:#EAF3DE;--green-bd:#C0DD97;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --orange:#C2410C;--orange-bg:#FFF7ED;--orange-bd:#FED7AA;
+  --yellow:#A16207;--yellow-bg:#FEFCE8;--yellow-bd:#FEF08A;
+  --purple:#534AB7;--purple-bg:#EEEDFE;
+  --r:8px;--r-lg:12px;--r-xl:16px;
+  --sh:0 1px 4px rgba(0,0,0,.08);
+  --sh-lg:0 8px 30px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.06);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13.5px;color:var(--t1);background:var(--bg2)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:4px}
+
+/* ── NAV ── */
+#nav{position:fixed;top:0;left:0;right:0;height:50px;background:var(--bg);border-bottom:.5px solid var(--bd);display:flex;align-items:center;padding:0 20px;z-index:100}
+.logo{font-size:15px;font-weight:600;letter-spacing:-.3px;margin-right:28px}
+.logo span{color:var(--blue);font-weight:400}
+.ntab{height:50px;padding:0 12px;display:flex;align-items:center;font-size:13px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent}
+.ntab:hover{color:var(--t1)}
+.ntab.on{color:var(--t1);border-bottom-color:var(--t1);font-weight:500}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ib{width:30px;height:30px;border-radius:var(--r);border:.5px solid var(--bd);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);position:relative}
+.ib:hover{background:var(--bg2)}
+.nbdg{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--red);color:#fff;font-size:8.5px;font-weight:600;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bg)}
+.av{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* ── OVERVIEW ── fixed height, fixed position below nav */
+#overview{position:fixed;top:50px;left:0;right:0;height:245px;background:var(--bg);border-bottom:.5px solid var(--bd);display:flex;z-index:90}
+.ov-left{flex:1;padding:14px 18px 8px;min-width:0;border-right:.5px solid var(--bd);display:flex;flex-direction:column;overflow:hidden}
+.stats{display:flex;align-items:center;margin-bottom:10px;flex-shrink:0}
+.stat{display:flex;flex-direction:column;gap:1px}
+.sv{font-size:20px;font-weight:500;line-height:1.1;letter-spacing:-.3px}
+.sl{font-size:10.5px;color:var(--t3)}
+.sdv{width:.5px;background:var(--bd);height:22px;margin:0 14px}
+.sv.org{color:var(--orange)}.sv.grn{color:var(--green)}.sv.muted{color:var(--t3)}
+.sankey-wrap{flex:1;position:relative;overflow:visible;min-height:0}
+.sankey-wrap svg{position:absolute;top:0;left:0;width:100%;height:100%}
+
+/* ── TASK PANEL ── */
+.task-panel{width:240px;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden}
+.tp-hd{padding:12px 14px 8px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--t3);border-bottom:.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.task-list{flex:1;overflow-y:auto;padding:8px 0}
+.tg-lbl{font-size:10.5px;font-weight:600;color:var(--t3);letter-spacing:.4px;text-transform:uppercase;padding:6px 14px 3px}
+.ti{padding:6px 10px 6px 14px;display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.ti:hover{background:var(--bg2)}
+.tck{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--bd2);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none}
+.tck:hover{border-color:var(--green)}
+.tck.done{background:var(--green);border-color:var(--green)}
+.tck.done::after{content:'';display:block;width:5px;height:3px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translate(.5px,-.5px)}
+.ti-info{flex:1;min-width:0}
+.ti-title{font-size:12.5px;color:var(--t1);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti-title.done{text-decoration:line-through;color:var(--t3)}
+.ti-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.t-empty{padding:20px 14px;font-size:12.5px;color:var(--t3);text-align:center}
+
+/* ── BOARD ── fixed position below nav+overview, fills rest of screen */
+#board{position:fixed;top:295px;left:0;right:0;bottom:0;display:flex;z-index:80}
+.sidebar{width:155px;flex-shrink:0;background:var(--bg);border-right:.5px solid var(--bd);padding:8px 6px;overflow-y:auto;height:100%}
+.sb-btn{padding:6px 10px;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:var(--t2);font-size:13px;user-select:none}
+.sb-btn:hover{background:var(--bg2);color:var(--t1)}
+.sb-btn.on{background:var(--bg3);color:var(--t1);font-weight:500}
+.sb-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sb-cnt{font-size:10.5px;background:var(--bg3);color:var(--t3);padding:1px 6px;border-radius:20px}
+.sb-btn.on .sb-cnt{background:rgba(0,0,0,.08)}
+.sb-div{height:.5px;background:var(--bd);margin:4px 2px}
+
+/* ── CARD AREA ── THIS is where scrolling happens */
+.card-main{flex:1;height:100%;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--bg2)}
+
+/* ── ADD BAR ── */
+.add-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg);border:.5px solid var(--bd);border-radius:var(--r-lg);cursor:pointer;color:var(--t2);font-size:13px;flex-shrink:0}
+.add-bar:hover{border-color:var(--bd2);color:var(--t1)}
+.add-form{background:var(--bg);border:.5px solid var(--bd2);border-radius:var(--r-lg);padding:14px;flex-shrink:0}
+.form-row{display:flex;gap:8px;margin-bottom:8px}
+.fi{flex:1;border:.5px solid var(--bd);border-radius:var(--r);padding:6px 9px;font-size:13px;font-family:inherit;color:var(--t1);background:var(--bg2);outline:none}
+.fi:focus{border-color:var(--bd2);background:var(--bg)}
+.form-footer{display:flex;justify-content:flex-end;gap:7px}
+.card-hd{font-size:10.5px;font-weight:600;color:var(--t3);letter-spacing:.5px;text-transform:uppercase;padding-bottom:4px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+
+/* ── APP CARD ── */
+.app-card{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--r-lg);padding:13px 14px 13px 12px;cursor:pointer;flex-shrink:0;border-left-width:3px;border-left-style:solid}
+.app-card:hover{border-color:var(--bd2);box-shadow:var(--sh)}
+.c-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px}
+.c-co{font-size:13.5px;font-weight:500}
+.c-ro{font-size:12.5px;color:var(--t2);margin-top:1px}
+.db{font-size:11px;font-weight:500;padding:2px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+.db-r{background:var(--red-bg);color:var(--red)}.db-o{background:var(--orange-bg);color:var(--orange)}.db-y{background:var(--yellow-bg);color:var(--yellow)}
+.c-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;align-items:center}
+.tag{font-size:10.5px;padding:1.5px 7px;border-radius:20px;font-weight:500}
+.tag-i{background:var(--blue-bg);color:var(--blue)}
+.tag-c{background:var(--purple-bg);color:var(--purple)}
+.tag-r{background:var(--green-bg);color:var(--green)}
+.tag-g{background:var(--bg3);color:var(--t3)}
+.tag-offer{background:var(--green-bg);color:var(--green);font-weight:500}
+.tag-acc{background:var(--green-bg);color:var(--green);font-weight:600}
+.c-foot{display:flex;align-items:center;justify-content:space-between}
+.c-meta{font-size:11px;color:var(--t3)}
+.ghost-ban{background:var(--yellow-bg);border:.5px solid var(--yellow-bd);border-radius:var(--r-lg);padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.gb-title{font-size:13px;font-weight:500;color:var(--yellow)}
+.gb-sub{font-size:11.5px;color:var(--t3);margin-top:1px}
+
+/* ── BUTTONS ── */
+.btn{padding:6px 14px;border-radius:var(--r);font-size:13px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn-s{border:.5px solid var(--bd);background:none;color:var(--t2)}
+.btn-s:hover{background:var(--bg2)}
+.btn-p{border:none;background:var(--t1);color:#fff}
+.btn-p:hover{opacity:.85}
+.btn-sm{padding:3px 9px;font-size:11.5px;border-radius:6px}
+.btn-icon{width:28px;height:28px;border-radius:var(--r);border:.5px solid var(--bd);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2)}
+.btn-icon:hover{background:var(--bg2)}
+
+/* ── DRAWER ── */
+.ov-mask{position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:200}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:48%;background:var(--bg);border-left:.5px solid var(--bd);z-index:201;display:flex;flex-direction:column;box-shadow:var(--sh-lg)}
+.dh{padding:16px 16px 0;flex-shrink:0}
+.dh-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.d-co{font-size:16px;font-weight:600;letter-spacing:-.2px}
+.d-ro{font-size:13px;color:var(--t2);margin-top:2px}
+.dh-btns{display:flex;gap:5px}
+.dtabs{display:flex;border-bottom:.5px solid var(--bd)}
+.dtab{padding:7px 12px;font-size:13px;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-.5px}
+.dtab:hover{color:var(--t2)}
+.dtab.on{color:var(--t1);border-bottom-color:var(--t1);font-weight:500}
+.dbody{flex:1;overflow-y:auto;padding:16px}
+.fl{font-size:10.5px;font-weight:600;color:var(--t3);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
+.fg{margin-bottom:16px}
+.rc{padding:4px 10px;border-radius:var(--r);font-size:12px;border:.5px solid var(--bd);cursor:pointer;color:var(--t2);font-family:inherit;display:inline-block;margin-right:6px;margin-bottom:4px}
+.rc.on{background:var(--blue-bg);color:var(--blue);border-color:#B5D4F4}
+.info-row{display:flex;gap:8px;margin-bottom:8px}
+.info-tile{flex:1;background:var(--bg2);border-radius:var(--r);padding:9px 11px}
+.itl{font-size:10px;color:var(--t3);margin-bottom:2px}
+.itv{font-size:13px;font-weight:500}
+.iti{width:100%;border:none;background:transparent;font-size:13px;font-weight:500;font-family:inherit;color:var(--t1);outline:none}
+.jd-block{background:var(--bg2);border-radius:var(--r);padding:11px 13px;font-size:12.5px;color:var(--t2);line-height:1.6}
+.link-row{display:flex;align-items:center;gap:7px;padding:8px 11px;background:var(--bg2);border-radius:var(--r);font-size:12.5px;color:var(--blue);cursor:pointer;text-decoration:none}
+.link-row:hover{background:var(--blue-bg)}
+.htl{border-left:1.5px solid var(--bd);padding-left:12px;display:flex;flex-direction:column;gap:10px}
+.ht-time{font-size:10.5px;color:var(--t3);margin-bottom:2px}
+.ht-txt{font-size:12.5px;color:var(--t2);line-height:1.4}
+.pq{padding:10px 12px;background:var(--bg2);border-radius:var(--r);margin-bottom:7px;font-size:12.5px;color:var(--t2);line-height:1.5}
+.pq strong{display:block;color:var(--t1);margin-bottom:3px}
+.ta{width:100%;min-height:160px;border:.5px solid var(--bd);border-radius:var(--r);padding:10px;font-family:inherit;font-size:13px;color:var(--t1);resize:vertical;outline:none;line-height:1.6;background:var(--bg2)}
+.ta:focus{border-color:var(--bd2);background:var(--bg)}
+.ai-btn{width:100%;padding:9px;border-radius:var(--r);background:var(--bg2);border:.5px solid var(--bd);font-size:12.5px;color:var(--t2);cursor:pointer;margin-top:8px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px}
+.ai-btn:hover{background:var(--bg3)}
+.upd-btn{width:100%;padding:10px;border-radius:var(--r);background:var(--t1);border:none;font-size:13px;color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px}
+.upd-btn:hover{opacity:.85}
+
+/* ── PROGRESS BAR ── */
+.pb-wrap{padding:4px 0 14px}
+.pb-track{display:flex;align-items:flex-start;position:relative;padding-top:22px;padding-bottom:26px}
+.pb-line{position:absolute;left:0;right:0;height:1.5px;background:var(--bd2);top:28px}
+.pb-line-done{position:absolute;left:0;height:1.5px;top:28px}
+.pb-nodes{display:flex;align-items:flex-start;justify-content:space-between;width:100%;position:relative;z-index:1}
+.pb-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.pb-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--bd2);background:var(--bg);flex-shrink:0;margin-top:0;position:relative}
+.pb-dot.done{background:var(--c,#888);border-color:var(--c,#888)}
+.pb-dot.cur{border-color:var(--c,#888);box-shadow:0 0 0 3px rgba(0,0,0,.1)}
+.pb-dot.cur::after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--c,#888)}
+.pb-lbl{font-size:9.5px;color:var(--t3);text-align:center;line-height:1.2}
+.pb-lbl.done{color:var(--t2)}.pb-lbl.cur{color:var(--t1);font-weight:500}
+.pb-ddl{font-size:9px;color:var(--orange);font-weight:500;margin-top:1px;text-align:center}
+
+/* ── MODALS ── */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:500;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--bg);border-radius:var(--r-xl);padding:22px;width:490px;max-width:94vw;box-shadow:var(--sh-lg)}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.modal-sub{font-size:12.5px;color:var(--t2);margin-bottom:16px;line-height:1.5}
+.modal-tabs{display:flex;border-bottom:.5px solid var(--bd);margin-bottom:14px}
+.modal-tab{padding:6px 12px;font-size:13px;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-.5px;font-family:inherit}
+.modal-tab.on{color:var(--t1);border-bottom-color:var(--t1);font-weight:500}
+.mta{width:100%;height:100px;border:.5px solid var(--bd);border-radius:var(--r);padding:10px;font-family:inherit;font-size:13px;color:var(--t1);resize:none;outline:none;background:var(--bg2)}
+.mta:focus{border-color:var(--bd2);background:var(--bg)}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.parse-res{background:var(--bg2);border-radius:var(--r);padding:12px;margin-top:12px;font-size:12.5px;color:var(--t2);line-height:1.6}
+.parse-res strong{color:var(--t1)}
+.api-info{background:var(--blue-bg);border-radius:var(--r);padding:10px 12px;font-size:12.5px;color:var(--blue);margin-bottom:12px;line-height:1.5}
+
+/* ── SMART DROPDOWN ── */
+.sd-wrap{position:relative;width:100%}
+.sd-dropdown{position:absolute;top:calc(100% + 2px);left:0;right:0;z-index:50;background:var(--bg);border:.5px solid var(--bd2);border-radius:var(--r);box-shadow:var(--sh-lg);max-height:160px;overflow-y:auto}
+.sd-item{padding:7px 11px;font-size:12.5px;cursor:pointer;color:var(--t2)}
+.sd-item:hover,.sd-item.sel{background:var(--bg2);color:var(--t1)}
+.sd-new{padding:7px 11px;font-size:12px;cursor:pointer;color:var(--green);border-top:.5px solid var(--bd)}
+
+/* ── NOTIF PANEL ── */
+.np{position:fixed;top:50px;right:10px;width:280px;background:var(--bg);border:.5px solid var(--bd);border-radius:var(--r-lg);box-shadow:var(--sh-lg);z-index:300;overflow:hidden}
+.np-hd{padding:10px 14px;border-bottom:.5px solid var(--bd);font-size:12.5px;font-weight:500}
+.np-item{padding:9px 14px;border-bottom:.5px solid var(--bd);cursor:pointer}
+.np-item:hover{background:var(--bg2)}
+.np-item:last-child{border-bottom:none}
+.np-type{font-size:10px;color:var(--t3);margin-bottom:1.5px}
+.np-txt{font-size:12.5px;line-height:1.4}
+.np-time{font-size:10.5px;color:var(--t3);margin-top:1px}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:22px;right:22px;width:44px;height:44px;border-radius:50%;background:var(--t1);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;z-index:150;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.fab:hover{opacity:.85}
+
+/* ── MISC ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--t3);gap:8px;padding:40px;text-align:center}
+.empty-ico{font-size:28px;opacity:.4}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STAGE_CONFIG=[
+  {key:'wishlist',label:'收藏意向',archive:false},
+  {key:'applied', label:'已投递',  archive:false},
+  {key:'oa',      label:'笔试/测评',archive:false},
+  {key:'r1',      label:'一面',    archive:false},
+  {key:'r2',      label:'二面',    archive:false},
+  {key:'final',   label:'终面',    archive:false},
+  {key:'offer',   label:'Offer',   archive:false},
+  {key:'accepted',label:'已接受',  archive:false},
+  {key:'rejected',label:'已拒绝',  archive:true},
+  {key:'withdrawn',label:'已放弃', archive:true},
+];
+const ACTIVE=STAGE_CONFIG.filter(s=>!s.archive).map(s=>s.key);
+const ARCHIVE=STAGE_CONFIG.filter(s=>s.archive).map(s=>s.key);
+const LABEL=Object.fromEntries(STAGE_CONFIG.map(s=>[s.key,s.label]));
+const SANKEY_SEQ=['applied','oa','r1','r2','final','offer','accepted'];
+const PROG_SEQ=['applied','oa','r1','r2','final','offer','accepted'];
+const PROG_LBL={applied:'已投递',oa:'笔试',r1:'一面',r2:'二面',final:'终面',offer:'Offer',accepted:'接受'};
+const SC={
+  wishlist:'#B4B2A9',applied:'#A77DB8',oa:'#5DB380',r1:'#D4A83E',
+  r2:'#C97547',final:'#B04F73',offer:'#4FA5B8',accepted:'#3B9972',
+  rejected:'#C97B7B',withdrawn:'#888780'
+};
+const SF={applied:'#C9A8D4',oa:'#8FD4A8',r1:'#F0C670',r2:'#E89B72',final:'#D87A9E',offer:'#7FC8DA',accepted:'#5DCAA5'};
+const SS={applied:'#A77DB8',oa:'#5DB380',r1:'#D4A83E',r2:'#C97547',final:'#B04F73',offer:'#4FA5B8',accepted:'#3B9972',ghosted:'#999795',rejected:'#C97B7B',declined:'#999795'};
+const TL={internship:'实习',campus:'校招',social:'社招'};
+const GHOSTED_DAYS=30;
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const daysSince=iso=>Math.floor((Date.now()-new Date(iso))/86400000);
+const daysUntil=iso=>iso?Math.ceil((new Date(iso)-Date.now())/86400000):null;
+const fmtDate=iso=>{if(!iso)return'';const d=new Date(iso);return`${d.getMonth()+1}月${d.getDate()}日`};
+const fmtTime=iso=>{const d=new Date(iso);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const isGhosted=a=>!ARCHIVE.includes(a.stage)&&a.stage!=='wishlist'&&daysSince(a.updatedAt)>=GHOSTED_DAYS;
+
+function defaultApps(){
+  const now=Date.now();
+  return[
+    {id:'a1',company:'腾讯 PCG',role:'产品经理（实习）',type:'internship',stage:'oa',stageBeforeEnd:null,deadline:new Date(now+18*3600000).toISOString(),deadlineReminders:['48h'],referral:'张同学',resumeVersion:'产品通用版 v3',link:'https://careers.tencent.com',jdSummary:'内容产品理解，数据分析，SQL 优先',companyInfo:'PCG 负责微信、QQ、腾讯视频',prepNotes:'',reviewNotes:'',history:[{id:'h1',timestamp:new Date(now-2*86400000).toISOString(),action:'update',fromStage:'applied',toStage:'oa',note:'收到笔试通知',source:'magic_add'},{id:'h2',timestamp:new Date(now-5*86400000).toISOString(),action:'update',fromStage:null,toStage:'applied',note:'提交申请',source:'manual'}],createdAt:new Date(now-5*86400000).toISOString(),updatedAt:new Date(now-2*86400000).toISOString()},
+    {id:'a2',company:'字节跳动',role:'数据产品经理（校招）',type:'campus',stage:'oa',stageBeforeEnd:null,deadline:new Date(now+30*3600000).toISOString(),deadlineReminders:['24h','48h'],referral:'',resumeVersion:'数据分析版 v2',link:'',jdSummary:'SQL/Python；广告或内容产品；数据驱动决策',companyInfo:'以数据驱动著称，校招竞争激烈',prepNotes:'',reviewNotes:'',history:[{id:'h3',timestamp:new Date(now-86400000).toISOString(),action:'update',fromStage:'applied',toStage:'oa',note:'收到笔试邀请',source:'manual'}],createdAt:new Date(now-4*86400000).toISOString(),updatedAt:new Date(now-86400000).toISOString()},
+    {id:'a3',company:'阿里巴巴 淘天',role:'产品运营（校招）',type:'campus',stage:'r1',stageBeforeEnd:null,deadline:new Date(now+86400000).toISOString(),deadlineReminders:['24h','48h','3d'],referral:'李同学',resumeVersion:'产品通用版 v3',link:'',jdSummary:'淘宝/天猫运营活动策划；电商数据指标',companyInfo:'淘天专注电商，注重执行力',prepNotes:'行为面试：活动策划案例',reviewNotes:'',history:[{id:'h5',timestamp:new Date(now-86400000).toISOString(),action:'update',fromStage:'oa',toStage:'r1',note:'通过笔试，一面邀请',source:'magic_add'}],createdAt:new Date(now-7*86400000).toISOString(),updatedAt:new Date(now-86400000).toISOString()},
+    {id:'a4',company:'美团',role:'B端产品经理（实习）',type:'internship',stage:'r2',stageBeforeEnd:null,deadline:new Date(now+3*86400000).toISOString(),deadlineReminders:['48h'],referral:'',resumeVersion:'产品通用版 v3',link:'',jdSummary:'B端产品思维，系统设计能力',companyInfo:'美团商业化B端产品',prepNotes:'',reviewNotes:'',history:[{id:'h7',timestamp:new Date(now-2*86400000).toISOString(),action:'update',fromStage:'r1',toStage:'r2',note:'一面通过',source:'manual'}],createdAt:new Date(now-8*86400000).toISOString(),updatedAt:new Date(now-2*86400000).toISOString()},
+    {id:'a5',company:'微软 STCA',role:'PM Intern',type:'internship',stage:'oa',stageBeforeEnd:null,deadline:null,deadlineReminders:['48h'],referral:'',resumeVersion:'英文版 v1',link:'https://careers.microsoft.com',jdSummary:'Product sense, data analysis',companyInfo:'STCA 上海研发中心',prepNotes:'',reviewNotes:'',history:[{id:'h9',timestamp:new Date(now-32*86400000).toISOString(),action:'update',fromStage:'applied',toStage:'oa',note:'收到 OA 邀请',source:'manual'}],createdAt:new Date(now-35*86400000).toISOString(),updatedAt:new Date(now-32*86400000).toISOString()},
+    {id:'a6',company:'拼多多',role:'商业化产品经理（实习）',type:'internship',stage:'offer',stageBeforeEnd:null,deadline:new Date(now+5*86400000).toISOString(),deadlineReminders:['3d'],referral:'',resumeVersion:'产品通用版 v3',link:'',jdSummary:'',companyInfo:'极致效率',prepNotes:'',reviewNotes:'',history:[{id:'h11',timestamp:new Date(now-86400000).toISOString(),action:'update',fromStage:'final',toStage:'offer',note:'收到 Offer',source:'magic_add'}],createdAt:new Date(now-18*86400000).toISOString(),updatedAt:new Date(now-86400000).toISOString()},
+    {id:'a7',company:'京东',role:'供应链产品经理（实习）',type:'internship',stage:'rejected',stageBeforeEnd:'r1',deadline:null,deadlineReminders:[],referral:'',resumeVersion:'产品通用版 v2',link:'',jdSummary:'',companyInfo:'',prepNotes:'',reviewNotes:'一面挂',history:[{id:'h12',timestamp:new Date(now-6*86400000).toISOString(),action:'update',fromStage:'r1',toStage:'rejected',note:'一面未通过',source:'magic_add'}],createdAt:new Date(now-12*86400000).toISOString(),updatedAt:new Date(now-6*86400000).toISOString()},
+    {id:'a8',company:'网易',role:'游戏产品策划（校招）',type:'campus',stage:'wishlist',stageBeforeEnd:null,deadline:new Date(now+6*86400000).toISOString(),deadlineReminders:['3d'],referral:'',resumeVersion:'',link:'https://campus.163.com',jdSummary:'',companyInfo:'',prepNotes:'',reviewNotes:'',history:[],createdAt:new Date(now-2*86400000).toISOString(),updatedAt:new Date(now-2*86400000).toISOString()},
+  ];
+}
+
+const S={
+  apps:[],apiKey:'',doneTasks:{},
+  activeStage:'oa',selectedAppId:null,
+  drawerOpen:false,drawerTab:'overview',drawerFullscreen:false,
+  addFormOpen:false,updateModalOpen:false,updateModalApp:null,updateMode:'manual',
+  updateParseResult:null,updateParsing:false,
+  magicOpen:false,magicResult:null,magicParsing:false,
+  apiKeyModalOpen:false,notifOpen:false,navPage:'board',
+};
+
+function load(){
+  try{S.apps=JSON.parse(localStorage.getItem('jt-apps'))||defaultApps();}catch{S.apps=defaultApps();}
+  try{S.apiKey=localStorage.getItem('jt-apikey')||'';}catch{}
+  try{S.doneTasks=JSON.parse(localStorage.getItem('jt-done'))||{};}catch{}
+}
+function save(){
+  try{localStorage.setItem('jt-apps',JSON.stringify(S.apps));}catch{}
+  try{localStorage.setItem('jt-apikey',S.apiKey);}catch{}
+  try{localStorage.setItem('jt-done',JSON.stringify(S.doneTasks));}catch{}
+}
+load();
+
+function getApp(id){return S.apps.find(a=>a.id===id)||null;}
+function filteredApps(){
+  if(S.activeStage==='_archive')return S.apps.filter(a=>ARCHIVE.includes(a.stage));
+  return S.apps.filter(a=>a.stage===S.activeStage);
+}
+function sortedApps(){
+  return[...filteredApps()].sort((a,b)=>{
+    if(a.deadline&&b.deadline)return new Date(a.deadline)-new Date(b.deadline);
+    if(a.deadline)return-1;if(b.deadline)return 1;
+    return new Date(b.updatedAt)-new Date(a.updatedAt);
+  });
+}
+function stageCounts(){
+  const c={};STAGE_CONFIG.forEach(s=>{c[s.key]=0;});
+  S.apps.forEach(a=>{if(c[a.stage]!==undefined)c[a.stage]++;});
+  c._archive=ARCHIVE.reduce((n,s)=>n+c[s],0);
+  return c;
+}
+function ghostedApps(){return filteredApps().filter(isGhosted);}
+function resumeVersions(){
+  const set=new Set();
+  S.apps.forEach(a=>{if(a.resumeVersion&&a.resumeVersion.trim())set.add(a.resumeVersion.trim());});
+  return Array.from(set).sort();
+}
+function computeTasks(){
+  const tasks=[];
+  S.apps.filter(a=>!ARCHIVE.includes(a.stage)&&a.stage!=='wishlist').forEach(app=>{
+    const d=daysUntil(app.deadline);
+    if(d!==null&&d<=3){
+      tasks.push({id:'dl-'+app.id,appId:app.id,type:'deadline',
+        title:`${app.company} — ${LABEL[app.stage]}截止`,
+        sub:d<=0?'已截止':d===0?'今天截止':d===1?'明天截止':`还剩 ${d} 天`,
+        urgency:d<=1?'red':d<=2?'orange':'yellow',daysUntil:d});
+    }
+    if(['r1','r2','final'].includes(app.stage)&&app.deadline){
+      const d2=daysUntil(app.deadline);
+      if(d2!==null&&d2<=1&&d2>=0){
+        tasks.push({id:'prep-'+app.id,appId:app.id,type:'prep',
+          title:`${app.company} — 面试准备提醒`,sub:'明日面试，建议今晚复习',urgency:'blue',daysUntil:d2});
+      }
+    }
+    if(isGhosted(app)){
+      tasks.push({id:'gh-'+app.id,appId:app.id,type:'followup',
+        title:`${app.company} — 沉默 ${daysSince(app.updatedAt)} 天`,sub:'是否发送 Follow-up?',urgency:'gray',daysUntil:999});
+    }
+  });
+  tasks.sort((a,b)=>a.daysUntil-b.daysUntil);
+  return tasks;
+}
+function computeSankey(){
+  const rel=S.apps.filter(a=>a.stage!=='wishlist');
+  const total=rel.length;if(!total)return null;
+  const IDX={applied:0,oa:1,r1:2,r2:3,final:4,offer:5,accepted:6};
+  const counts={};
+  SANKEY_SEQ.forEach(s=>{
+    counts[s]=rel.filter(a=>{
+      if(a.stage==='accepted')return IDX[s]<=IDX['accepted'];
+      if(ARCHIVE.includes(a.stage)){const pi=IDX[a.stageBeforeEnd]??0;return IDX[s]<=pi;}
+      const ci=IDX[a.stage]??-1;return ci>=IDX[s];
+    }).length;
+  });
+  const rejectedAt={};SANKEY_SEQ.forEach(s=>{rejectedAt[s]=0;});
+  rel.filter(a=>a.stage==='rejected').forEach(a=>{const f=a.stageBeforeEnd||'applied';if(rejectedAt[f]!==undefined)rejectedAt[f]++;});
+  const withdrawnAt={};SANKEY_SEQ.forEach(s=>{withdrawnAt[s]=0;});
+  rel.filter(a=>a.stage==='withdrawn').forEach(a=>{const f=a.stageBeforeEnd||'applied';if(withdrawnAt[f]!==undefined)withdrawnAt[f]++;});
+  const ghosted=rel.filter(a=>isGhosted(a)).length;
+  return{counts,rejectedAt,withdrawnAt,ghosted,total};
+}
+function stats(){
+  const rel=S.apps.filter(a=>a.stage!=='wishlist');
+  const total=rel.length;
+  const interviewed=rel.filter(a=>{
+    const st=['r1','r2','final','offer','accepted'];
+    if(st.includes(a.stage))return true;
+    if(ARCHIVE.includes(a.stage)&&a.stageBeforeEnd&&st.includes(a.stageBeforeEnd))return true;
+    return false;
+  }).length;
+  const offers=S.apps.filter(a=>['offer','accepted'].includes(a.stage)).length;
+  const inProg=S.apps.filter(a=>ACTIVE.filter(s=>s!=='wishlist').includes(a.stage)).length;
+  const ghost=S.apps.filter(isGhosted).length;
+  return{total,interviewRate:total?Math.round(interviewed/total*100):0,offerRate:total?Math.round(offers/total*100):0,inProg,ghost};
+}
+
+function r(){
+  document.getElementById('app').innerHTML=renderAll();
+  bindEvents();
+}
+
+function renderAll(){
+  return renderNav()+renderOverview()+renderBoard()+renderModals();
+}
+
+function renderNav(){
+  const tasks=computeTasks();
+  const undone=tasks.filter(t=>!S.doneTasks[t.id]).length;
+  const notifPanel=S.notifOpen?`<div class="np" id="notif-panel">
+    <div class="np-hd">提醒中心</div>
+    ${tasks.slice(0,6).map(t=>`<div class="np-item" data-notif-app="${t.appId}">
+      <div class="np-type">${t.type==='deadline'?'Deadline':t.type==='prep'?'面试准备':'Follow-up'}</div>
+      <div class="np-txt">${t.title}</div><div class="np-time">${t.sub}</div>
+    </div>`).join('')||'<div style="padding:14px;font-size:12.5px;color:var(--t3);text-align:center">暂无提醒</div>'}
+  </div>`:'';
+  return`<nav id="nav">
+    <div class="logo">Job<span>Track</span></div>
+    <div class="ntab${S.navPage==='board'?' on':''}" data-nav="board">看板</div>
+    <div class="ntab${S.navPage==='explore'?' on':''}" data-nav="explore">Explore</div>
+    <div class="nav-r">
+      <div style="position:relative">
+        <button class="ib" id="notif-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          ${undone>0?`<span class="nbdg">${Math.min(undone,9)}</span>`:''}
+        </button>
+        ${notifPanel}
+      </div>
+      <div class="av">我</div>
+    </div>
+  </nav>`;
+}
+
+function renderOverview(){
+  if(S.navPage!=='board')return'';
+  const st=stats();const tasks=computeTasks();
+  const tg={today:[],tomorrow:[],week:[],later:[]};
+  tasks.forEach(t=>{
+    if(t.daysUntil<=0)tg.today.push(t);
+    else if(t.daysUntil===1)tg.tomorrow.push(t);
+    else if(t.daysUntil<=7)tg.week.push(t);
+    else tg.later.push(t);
+  });
+  const taskGroups=[['今天',tg.today],['明天',tg.tomorrow],['本周',tg.week],['稍后',tg.later]];
+  const taskHTML=tasks.length===0?'<div class="t-empty">暂无待处理提醒</div>':
+    taskGroups.filter(([,items])=>items.length>0).map(([label,items])=>`
+      <div class="tg-lbl">${label}</div>
+      ${items.map(t=>`<div class="ti">
+        <div class="tck${S.doneTasks[t.id]?' done':''}" data-task="${t.id}"></div>
+        <div class="ti-info" data-open-app="${t.appId}">
+          <div class="ti-title${S.doneTasks[t.id]?' done':''}">${t.title}</div>
+          <div class="ti-sub">${t.sub}</div>
+        </div>
+      </div>`).join('')}`).join('');
+  const undone=tasks.filter(t=>!S.doneTasks[t.id]).length;
+  return`<div id="overview">
+    <div class="ov-left">
+      <div class="stats">
+        <div class="stat"><div class="sv">${st.total}</div><div class="sl">投递总数</div></div>
+        <div class="sdv"></div>
+        <div class="stat"><div class="sv${st.interviewRate>0?' org':''}">${st.interviewRate}%</div><div class="sl">面试转化率</div></div>
+        <div class="sdv"></div>
+        <div class="stat"><div class="sv${st.offerRate>0?' grn':''}">${st.offerRate}%</div><div class="sl">Offer 转化率</div></div>
+        <div class="sdv"></div>
+        <div class="stat"><div class="sv">${st.inProg}</div><div class="sl">进行中</div></div>
+        <div class="sdv"></div>
+        <div class="stat"><div class="sv muted">${st.ghost}</div><div class="sl">无回音</div></div>
+      </div>
+      <div class="sankey-wrap">${renderSankeySVG()}</div>
+    </div>
+    <div class="task-panel">
+      <div class="tp-hd"><span>任务提醒</span><span style="font-weight:400;color:var(--t3);font-size:10px">${undone} 待处理</span></div>
+      <div class="task-list">${taskHTML}</div>
+    </div>
+  </div>`;
+}
+
+function renderSankeySVG(){
+  const data=computeSankey();if(!data)return'<div style="padding:40px;text-align:center;color:var(--t3);font-size:12px">暂无数据</div>';
+  const{counts,rejectedAt,withdrawnAt,ghosted,total}=data;
+  const W=860,H=210;
+  const nX={applied:28,oa:168,r1:298,r2:412,final:516,offer:612,accepted:706};
+  const NW=11,MID=110,MAX_H=100,MIN_H=4;
+  const sc=Math.min(MAX_H/total,16);
+  const gH=s=>Math.max(MIN_H,(counts[s]||0)*sc);
+  const gT=s=>MID-gH(s)/2;
+  const gB=s=>MID+gH(s)/2;
+  function ribbon(s1,s2){
+    const n=counts[s2];if(!n)return'';
+    const x1=nX[s1]+NW,x2=nX[s2];
+    const h2=gH(s2),t2=gT(s2),b2=gB(s2);
+    const h1=gH(s1),t1=gT(s1)+(h1-h2),b1=gB(s1);
+    const cx=(x1+x2)/2;
+    return`<path d="M${x1},${t1} C${cx},${t1} ${cx},${t2} ${x2},${t2} L${x2},${b2} C${cx},${b2} ${cx},${b1} ${x1},${b1}Z" fill="${SF[s1]}" opacity="0.45" style="cursor:pointer"/>`;
+  }
+  function dropLine(key,s,cnt,lbl,color){
+    if(!cnt||cnt<=0)return'';
+    const fx=nX[s]+NW/2,fy=gB(s),tx=nX[s]+NW+10,ty=195;
+    const cy1=fy+(ty-fy)*0.4,cy2=fy+(ty-fy)*0.8;
+    return`<g style="cursor:pointer"><path d="M${fx},${fy} C${fx},${cy1} ${tx},${cy2} ${tx},${ty-5}" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.6" stroke-linecap="round"/><circle cx="${tx}" cy="${ty}" r="2.5" fill="${color}" opacity="0.7"/><text x="${tx+7}" y="${ty+4}" font-size="9.5" fill="#888780" font-family="-apple-system,sans-serif">${lbl} ${cnt}</text></g>`;
+  }
+  const segs=[['applied','oa'],['oa','r1'],['r1','r2'],['r2','final'],['final','offer'],['offer','accepted']];
+  const nodeHTML=SANKEY_SEQ.map(s=>{
+    if(!counts[s])return'';
+    const h=gH(s),y=gT(s),x=nX[s];
+    const lx=x+NW/2,ly=y-18;
+    const anchor=s==='accepted'?'end':'middle';
+    const lxf=s==='accepted'?x+NW:lx;
+    return`<g style="cursor:pointer"><rect x="${x}" y="${y}" width="${NW}" height="${h}" rx="2" fill="${SS[s]}" opacity="0.88"/><text x="${lxf}" y="${ly}" text-anchor="${anchor}" font-size="11" fill="#3d3d3a" font-family="-apple-system,sans-serif" font-weight="500">${PROG_LBL[s]||s}</text><text x="${lxf}" y="${ly+13}" text-anchor="${anchor}" font-size="11" fill="#888780" font-family="-apple-system,sans-serif">${counts[s]}</text></g>`;
+  }).join('');
+  const ghosted_line=ghosted>0?`<g style="cursor:pointer"><path d="M${nX.applied+NW/2},${gT('applied')} C${nX.applied+NW/2},${gT('applied')-30} 112,22 148,22" fill="none" stroke="${SS.ghosted}" stroke-width="1.5" opacity="0.65" stroke-linecap="round"/><circle cx="152" cy="22" r="2.5" fill="${SS.ghosted}"/><text x="160" y="26" font-size="10.5" fill="#6b6860" font-family="-apple-system,sans-serif">无回音 ${ghosted}</text></g>`:'';
+  const drops=[
+    dropLine('rej-applied','applied',(rejectedAt.applied||0)+(withdrawnAt.applied||0),'简历挂',SS.rejected),
+    dropLine('rej-oa','oa',rejectedAt.oa,'笔试挂',SS.rejected),
+    dropLine('rej-r1','r1',rejectedAt.r1,'一面挂',SS.rejected),
+    dropLine('rej-r2','r2',rejectedAt.r2,'二面挂',SS.rejected),
+    dropLine('rej-final','final',rejectedAt.final,'终面挂',SS.rejected),
+    dropLine('rej-offer','offer',rejectedAt.offer,'婉拒',SS.declined),
+    ghosted_line
+  ].join('');
+  return`<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible;display:block;height:100%">${segs.map(([a,b])=>ribbon(a,b)).join('')}${nodeHTML}${drops}</svg>`;
+}
+
+function renderBoard(){
+  if(S.navPage!=='board'){
+    return`<div id="board" style="align-items:center;justify-content:center;flex-direction:column;gap:12px">
+      <div style="font-size:32px;opacity:.35">🔍</div>
+      <div style="font-size:14px;font-weight:500;color:var(--t2)">岗位 Explore（即将上线）</div>
+      <div style="font-size:13px;color:var(--t3)">将聚合大厂最新校招/实习开放岗位</div>
+      <button class="btn btn-s" data-nav="board">返回看板</button>
+    </div>`;
+  }
+  const cnt=stageCounts();
+  const apps=sortedApps();
+  const ghosts=ghostedApps();
+  const sidebar=STAGE_CONFIG.filter(s=>!s.archive&&s.key!=='accepted').map(s=>`
+    <div class="sb-btn${S.activeStage===s.key?' on':''}" data-stage="${s.key}">
+      <span style="display:flex;align-items:center;gap:7px">
+        <span class="sb-dot" style="background:${SC[s.key]||'#ccc'};opacity:${S.activeStage===s.key?1:0.7}"></span>${s.label}</span>
+      <span class="sb-cnt">${cnt[s.key]}</span>
+    </div>`).join('')+`
+    <div class="sb-btn${S.activeStage==='accepted'?' on':''}" data-stage="accepted">
+      <span style="display:flex;align-items:center;gap:7px"><span class="sb-dot" style="background:${SC.accepted};opacity:${S.activeStage==='accepted'?1:0.7}"></span>已接受</span>
+      <span class="sb-cnt">${cnt.accepted}</span>
+    </div>
+    <div class="sb-div"></div>
+    <div class="sb-btn${S.activeStage==='_archive'?' on':''}" style="color:var(--t3);font-size:13px" data-stage="_archive">
+      <span>📁 归档</span><span class="sb-cnt">${cnt._archive}</span>
+    </div>`;
+  const addSection=S.addFormOpen?renderAddForm():`<div class="add-bar" id="add-bar-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> 添加申请</div>`;
+  const cards=apps.length===0?`<div class="empty"><div class="empty-ico">📭</div><div style="font-size:13px">该阶段暂无申请</div></div>`:
+    apps.map(a=>renderCard(a)).join('');
+  const ghostBanner=ghosts.length>0?`<div class="ghost-ban">
+    <div><div class="gb-title">${ghosts[0].company} 沉默 ${daysSince(ghosts[0].updatedAt)} 天${ghosts.length>1?` 等 ${ghosts.length} 个`:''}</div><div class="gb-sub">是否发送 Follow-up 邮件？</div></div>
+    <div style="display:flex;gap:6px"><button class="btn btn-s btn-sm">忽略</button><button class="btn btn-p btn-sm">生成模板</button></div>
+  </div>`:'';
+  return`<div id="board">
+    <div class="sidebar">${sidebar}</div>
+    <div class="card-main">
+      ${addSection}
+      <div class="card-hd">
+        <span>${S.activeStage==='_archive'?'归档':LABEL[S.activeStage]||''} · ${apps.length} 个申请</span>
+        <span style="font-weight:400;font-size:10.5px;color:var(--t3)">按 Deadline 排序</span>
+      </div>
+      ${cards}
+      ${ghostBanner}
+    </div>
+  </div>
+  ${S.drawerOpen&&S.selectedAppId?renderDrawer():''}`;
+}
+
+function renderCard(a){
+  const c=SC[a.stage]||'#ccc';
+  const d=daysUntil(a.deadline);
+  let dbadge='';
+  if(a.stage==='offer')dbadge='<span class="tag tag-offer">Offer</span>';
+  else if(a.stage==='accepted')dbadge='<span class="tag tag-acc">✓ 已接受</span>';
+  else if(d!==null&&d<=3)dbadge=`<span class="db ${d<=1?'db-r':d<=2?'db-o':'db-y'}">截止 ${d<=0?'已过':d===0?'今天':d===1?'明天':d+'天后'}</span>`;
+  const tags=[
+    a.type?`<span class="tag tag-${a.type==='internship'?'i':a.type==='campus'?'c':'g'}">${TL[a.type]||a.type}</span>`:'',
+    a.referral?'<span class="tag tag-r">内推</span>':'',
+    a.resumeVersion?`<span class="tag" style="background:var(--bg3);color:var(--t2)">${a.resumeVersion}</span>`:'',
+    isGhosted(a)?`<span class="tag tag-g">沉默 ${daysSince(a.updatedAt)} 天</span>`:'',
+  ].filter(Boolean).join('');
+  const ds=daysSince(a.updatedAt);
+  const since=ds===0?'今天更新':ds===1?'昨天更新':`${ds} 天前更新`;
+  return`<div class="app-card" style="border-left-color:${c}" data-card="${a.id}">
+    <div class="c-top"><div><div class="c-co">${a.company}</div><div class="c-ro">${a.role}</div></div>${dbadge}</div>
+    <div class="c-tags">${tags}</div>
+    <div class="c-foot"><span class="c-meta">${since}</span>
+      <button class="btn btn-s btn-sm" data-update="${a.id}">更新进度</button>
+    </div>
+  </div>`;
+}
+
+function renderAddForm(){
+  return`<div class="add-form">
+    <div class="form-row">
+      <input class="fi" id="af-company" placeholder="公司名称 *" style="flex:1.2">
+      <input class="fi" id="af-role" placeholder="岗位名称" style="flex:1.8">
+    </div>
+    <div class="form-row">
+      <select class="fi" id="af-type"><option value="internship">实习</option><option value="campus">校招</option><option value="social">社招</option></select>
+      <select class="fi" id="af-stage">${STAGE_CONFIG.filter(s=>!s.archive).map(s=>`<option value="${s.key}"${s.key==='applied'?' selected':''}>${s.label}</option>`).join('')}</select>
+      <input type="date" class="fi" id="af-date" value="${new Date().toISOString().slice(0,10)}">
+    </div>
+    <div class="form-row">
+      <div style="flex:1.5;position:relative">${renderSmartDD('af-resume','简历版本',resumeVersions(),'')}</div>
+      <input class="fi" id="af-link" placeholder="JD 链接（选填）" style="flex:2">
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-s" id="af-cancel">取消</button>
+      <button class="btn btn-p" id="af-submit">添加申请</button>
+    </div>
+  </div>`;
+}
+
+function renderSmartDD(id,placeholder,options,value){
+  const opts=options.map(v=>`<div class="sd-item${v===value?' sel':''}" data-sdval="${v}">${v}</div>`).join('');
+  return`<div class="sd-wrap"><input class="fi" id="${id}" placeholder="${placeholder}" value="${value||''}" autocomplete="off" style="width:100%"><div class="sd-dropdown" id="${id}-dd" style="display:none">${opts}</div></div>`;
+}
+
+function renderDrawer(){
+  const app=getApp(S.selectedAppId);if(!app)return'';
+  const w=S.drawerFullscreen?'100%':'48%';
+  let body='';
+  if(S.drawerTab==='overview')body=renderDrawerOverview(app);
+  else if(S.drawerTab==='prep')body=renderDrawerPrep(app);
+  else body=renderDrawerNotes(app);
+  return`<div class="ov-mask" id="drawer-mask"></div>
+  <div class="drawer" style="width:${w}">
+    <div class="dh">
+      <div class="dh-top">
+        <div><div class="d-co">${app.company}</div><div class="d-ro">${app.role}</div></div>
+        <div class="dh-btns">
+          <button class="btn-icon" id="drawer-fs">${S.drawerFullscreen?'⊙':'⤢'}</button>
+          <button class="btn-icon" id="drawer-close">✕</button>
+        </div>
+      </div>
+      <div class="dtabs">
+        ${[['overview','Overview'],['prep','Prep'],['notes','Notes']].map(([k,l])=>`<div class="dtab${S.drawerTab===k?' on':''}" data-dtab="${k}">${l}</div>`).join('')}
+      </div>
+    </div>
+    <div class="dbody">${body}</div>
+  </div>`;
+}
+
+function renderProgressBar(app){
+  const curIdx=PROG_SEQ.indexOf(app.stage);
+  const isT=ARCHIVE.includes(app.stage);
+  const fromIdx=isT?PROG_SEQ.indexOf(app.stageBeforeEnd||'applied'):-1;
+  const pct=!isT&&curIdx>=0?Math.round(curIdx/(PROG_SEQ.length-1)*100):fromIdx>=0?Math.round(fromIdx/(PROG_SEQ.length-1)*100):0;
+  const doneColor=SC[app.stage]||'#888';
+  const nodes=PROG_SEQ.map((s,i)=>{
+    const isDone=!isT&&i<curIdx;
+    const isCur=!isT&&i===curIdx;
+    const isRej=isT&&i===fromIdx;
+    const c=isRej?SC.rejected:(SC[s]||'#888');
+    const d=app.deadline&&isCur?daysUntil(app.deadline):null;
+    const ddl=d!==null&&d<=7?`<div class="pb-ddl">${d<=0?'已截止':d===0?'今天':d+'天后'}</div>`:'';
+    return`<div class="pb-node"><div class="pb-dot${isDone?' done':isCur?' cur':''}" style="--c:${c}${isRej?';background:'+SC.rejected+';border-color:'+SC.rejected:''}"></div><div class="pb-lbl${isDone?' done':isCur?' cur':''}">${PROG_LBL[s]}</div>${ddl}</div>`;
+  }).join('');
+  return`<div class="pb-wrap"><div class="pb-track"><div class="pb-line"></div><div class="pb-line-done" style="width:${pct}%;background:${doneColor}"></div><div class="pb-nodes">${nodes}</div></div>${isT?`<div style="font-size:12px;color:${SC.rejected};text-align:center;margin-top:-6px">${app.stage==='rejected'?`在${PROG_LBL[app.stageBeforeEnd||'applied']}阶段被拒`:'已主动放弃'}</div>`:''}</div>`;
+}
+
+function renderDrawerOverview(app){
+  const dl=app.deadline?app.deadline.slice(0,10):'';
+  const dlTime=app.deadline?app.deadline.slice(11,16):'';
+  const hist=app.history.length===0?'<div style="font-size:12px;color:var(--t3)">暂无记录</div>':
+    `<div class="htl">${app.history.map(h=>`<div><div class="ht-time">${fmtTime(h.timestamp)} · ${h.source==='ai'?'AI识别':h.source==='magic_add'?'Magic Add':'手动记录'}${h.fromStage&&h.toStage&&h.fromStage!==h.toStage?` · <strong>${LABEL[h.fromStage]||h.fromStage} → ${LABEL[h.toStage]||h.toStage}</strong>`:''}</div><div class="ht-txt">${h.note}</div></div>`).join('')}</div>`;
+  const vers=resumeVersions();
+  return`<div class="fg"><div class="fl">申请进度</div>${renderProgressBar(app)}</div>
+    <button class="upd-btn" data-open-update="${app.id}">⏱ 更新进度 / 粘贴邮件识别</button>
+    <div style="height:14px"></div>
+    <div class="fg"><div class="fl">Deadline 与提醒</div>
+      <div class="form-row" style="margin-bottom:8px">
+        <input type="date" class="fi" style="flex:1.5" data-field="deadlineDate" data-app="${app.id}" value="${dl}">
+        <input type="time" class="fi" style="flex:1" data-field="deadlineTime" data-app="${app.id}" value="${dlTime}">
+      </div>
+      <div>${['24h','48h','3d'].map(k=>`<span class="rc${(app.deadlineReminders||[]).includes(k)?' on':''}" data-rem="${k}" data-app="${app.id}">${k==='24h'?'24小时':k==='48h'?'48小时':'3天'}前提醒</span>`).join('')}</div>
+    </div>
+    <div class="fg"><div class="info-row">
+      <div class="info-tile"><div class="itl">岗位类型</div><select class="iti" data-field="type" data-app="${app.id}"><option value="internship"${app.type==='internship'?' selected':''}>实习</option><option value="campus"${app.type==='campus'?' selected':''}>校招</option><option value="social"${app.type==='social'?' selected':''}>社招</option></select></div>
+      <div class="info-tile"><div class="itl">内推联系人</div><input class="iti" data-field="referral" data-app="${app.id}" value="${app.referral||''}" placeholder="姓名/来源"></div>
+    </div>
+    <div class="info-row">
+      <div class="info-tile"><div class="itl">简历版本</div>${renderSmartDD('dr-resume','选择或输入',vers,app.resumeVersion||'')}</div>
+      <div class="info-tile"><div class="itl">投递时间</div><input type="date" class="iti" data-field="createdAt" data-app="${app.id}" value="${app.createdAt?app.createdAt.slice(0,10):''}"></div>
+    </div></div>
+    <div class="fg"><div class="fl">跟进链接</div>${app.link?`<a href="${app.link}" target="_blank" class="link-row">🔗 ${app.link.length>50?app.link.slice(0,50)+'…':app.link}</a>`:`<input class="fi" style="width:100%" data-field="link" data-app="${app.id}" value="${app.link||''}" placeholder="投递官网或 JD 链接">`}</div>
+    <div class="fg"><div class="fl">JD 摘要</div>${app.jdSummary?`<div class="jd-block">${app.jdSummary}</div>`:`<textarea class="ta" style="min-height:80px" data-field="jdSummary" data-app="${app.id}" placeholder="粘贴 JD 核心内容…">${app.jdSummary||''}</textarea>`}</div>
+    <div class="fg"><div class="fl">进度记录</div>${hist}</div>`;
+}
+
+function renderDrawerPrep(app){
+  return`<div class="fg"><div class="fl">公司信息</div><textarea class="ta" style="min-height:80px" data-field="companyInfo" data-app="${app.id}" placeholder="公司业务、文化…">${app.companyInfo||''}</textarea></div>
+  <div class="fg"><div class="fl">面试准备笔记</div><textarea class="ta" style="min-height:120px" data-field="prepNotes" data-app="${app.id}" placeholder="准备要点、STAR 答案框架…">${app.prepNotes||''}</textarea><button class="ai-btn">✦ AI 生成针对性题目</button></div>
+  <div class="fg"><div class="fl">通用面试题参考</div>
+    ${[['行为面试','描述一次推动困难项目落地的经历？'],['产品设计','设计一个提升用户留存的功能，如何衡量成功？'],['数据分析','DAU 下降 15%，如何排查原因？'],['商业分析','公司想进入新市场，如何评估机会？']].map(([t,q])=>`<div class="pq"><strong>${t}</strong>${q}</div>`).join('')}
+  </div>`;
+}
+
+function renderDrawerNotes(app){
+  return`<div class="fg"><div class="fl">面试复盘笔记</div>
+    <textarea class="ta" style="min-height:200px" data-field="reviewNotes" data-app="${app.id}" placeholder="记录面试过程、被问到的题目、自我评估…">${app.reviewNotes||''}</textarea>
+    <button class="ai-btn">✦ AI 辅助生成结构化复盘</button></div>`;
+}
+
+function renderModals(){
+  let html='';
+  if(S.updateModalOpen&&S.updateModalApp){
+    const app=S.updateModalApp;
+    const stages=STAGE_CONFIG.map(s=>`<option value="${s.key}"${s.key===app.stage?' selected':''}>${s.label}</option>`).join('');
+    html+=`<div class="modal-mask" id="upd-mask">
+      <div class="modal">
+        <div class="modal-title">更新进度 · ${app.company}</div>
+        <div class="modal-sub">${app.role}</div>
+        <div class="modal-tabs">
+          <div class="modal-tab${S.updateMode==='paste'?' on':''}" data-umode="paste">粘贴内容识别</div>
+          <div class="modal-tab${S.updateMode!=='paste'?' on':''}" data-umode="manual">手动填写</div>
+        </div>
+        ${S.updateMode==='paste'?`<textarea class="mta" id="upd-paste" placeholder="粘贴 HR 邮件、通知短信…&#10;AI 将自动识别新阶段、截止时间"></textarea>
+          <button class="btn btn-p" style="width:100%;margin-top:8px" id="upd-ai-parse">${S.updateParsing?'解析中…':'✦ AI 解析（需 API Key）'}</button>
+          ${S.updateParseResult&&!S.updateParseResult.error?`<div class="parse-res"><strong>识别结果：</strong>${LABEL[S.updateParseResult.stage]||''}${S.updateParseResult.deadlineDate?' · 截止 '+S.updateParseResult.deadlineDate:''}<br>${S.updateParseResult.note||''}<br><span style="font-size:11px;color:var(--t3)">已自动填入下方，确认后保存</span></div>`:''}
+          ${S.updateParseResult?.error?`<div style="color:var(--red);font-size:12px;margin-top:8px">${S.updateParseResult.error}</div>`:''}`:''
+        }
+        <div style="margin-top:14px">
+          <div style="display:flex;gap:10px;margin-bottom:10px">
+            <div style="flex:1.2"><div style="font-size:11px;color:var(--t3);margin-bottom:5px;font-weight:500">新阶段</div><select class="fi" id="upd-stage" style="width:100%">${stages}</select></div>
+            <div style="flex:1"><div style="font-size:11px;color:var(--t3);margin-bottom:5px;font-weight:500">截止日期</div><input type="date" class="fi" id="upd-date" style="width:100%" value="${app.deadline?app.deadline.slice(0,10):''}"></div>
+            <div style="flex:.7"><div style="font-size:11px;color:var(--t3);margin-bottom:5px;font-weight:500">截止时间</div><input type="time" class="fi" id="upd-time" style="width:100%" value="${app.deadline?app.deadline.slice(11,16):''}"></div>
+          </div>
+          <div style="margin-bottom:10px"><div style="font-size:11px;color:var(--t3);margin-bottom:5px;font-weight:500">提醒</div>
+            <div>${['24h','48h','3d'].map(k=>`<span class="rc${(app.deadlineReminders||[]).includes(k)?' on':''}" data-upd-rem="${k}">${k==='24h'?'24小时':k==='48h'?'48小时':'3天'}前提醒</span>`).join('')}</div>
+          </div>
+          <div><div style="font-size:11px;color:var(--t3);margin-bottom:5px;font-weight:500">备注（选填）</div><textarea class="mta" id="upd-note" style="height:70px" placeholder="记录这次更新的背景信息…"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-s" id="upd-cancel">取消</button>
+          <button class="btn btn-p" id="upd-save">保存更新</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if(S.magicOpen){
+    html+=`<div class="modal-mask" id="magic-mask">
+      <div class="modal">
+        <div class="modal-title">✦ Magic Add</div>
+        <div class="modal-sub">粘贴 HR 邮件、Offer Letter 或招聘文字，AI 自动识别并更新看板</div>
+        <textarea class="mta" id="magic-text" style="height:110px" placeholder="例如：「恭喜您通过腾讯 PCG 产品经理岗位的简历筛选，请在 4月22日 18:00 前完成在线测评…」"></textarea>
+        <button class="btn btn-p" style="width:100%;margin-top:8px" id="magic-parse">${S.magicParsing?'解析中…':'✦ AI 解析识别'}</button>
+        ${S.magicResult&&!S.magicResult.error?`<div class="parse-res"><strong>识别结果：</strong>${S.magicResult.company} · ${S.magicResult.role||'未知岗位'}<br>阶段：<strong>${LABEL[S.magicResult.stage]||S.magicResult.stage}</strong>${S.magicResult.deadline?' · 截止 '+fmtDate(S.magicResult.deadline):''}<br>${S.magicResult.matchedCompany?'<span style="color:var(--blue)">已匹配到现有申请</span>':'<span style="color:var(--green)">将创建新申请卡片</span>'}</div>`:''}
+        ${S.magicResult?.error?`<div style="color:var(--red);font-size:12px;margin-top:8px">${S.magicResult.error}</div>`:''}
+        <div class="modal-footer">
+          <button class="btn btn-s" id="magic-cancel">取消</button>
+          ${S.magicResult&&!S.magicResult.error?`<button class="btn btn-p" id="magic-confirm">确认录入</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }
+  if(S.apiKeyModalOpen){
+    html+=`<div class="modal-mask" id="apikey-mask">
+      <div class="modal" style="width:400px">
+        <div class="modal-title">设置 Anthropic API Key</div>
+        <div class="modal-sub">AI 功能需要您自己的 API Key，仅存储在本地浏览器中</div>
+        <div class="api-info">免费获取：访问 <a href="https://console.anthropic.com" target="_blank" style="color:var(--blue)">console.anthropic.com</a> → API Keys → 创建新 Key</div>
+        <input class="fi" id="apikey-input" type="password" style="width:100%" placeholder="sk-ant-..." value="${S.apiKey||''}">
+        <div class="modal-footer">
+          <button class="btn btn-s" id="apikey-cancel">跳过</button>
+          <button class="btn btn-p" id="apikey-save">保存并使用</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  html+=`<button class="fab" id="fab-btn">✦</button>`;
+  return html;
+}
+
+function bindEvents(){
+  document.querySelectorAll('[data-nav]').forEach(el=>el.addEventListener('click',()=>{S.navPage=el.dataset.nav;r();}));
+  document.querySelectorAll('[data-stage]').forEach(el=>el.addEventListener('click',()=>{S.activeStage=el.dataset.stage;S.addFormOpen=false;r();}));
+  const ab=document.getElementById('add-bar-btn');if(ab)ab.addEventListener('click',()=>{S.addFormOpen=true;r();});
+  const afc=document.getElementById('af-cancel');if(afc)afc.addEventListener('click',()=>{S.addFormOpen=false;r();});
+  const afs=document.getElementById('af-submit');if(afs)afs.addEventListener('click',submitAddForm);
+  document.querySelectorAll('[data-card]').forEach(el=>el.addEventListener('click',e=>{
+    if(e.target.closest('[data-update]'))return;
+    S.selectedAppId=el.dataset.card;S.drawerOpen=true;S.drawerTab='overview';r();
+  }));
+  document.querySelectorAll('[data-update]').forEach(el=>el.addEventListener('click',e=>{
+    e.stopPropagation();
+    const app=getApp(el.dataset.update);
+    if(app){S.updateModalApp=app;S.updateModalOpen=true;S.updateMode='manual';S.updateParseResult=null;S.updateParsing=false;r();}
+  }));
+  const dm=document.getElementById('drawer-mask');if(dm)dm.addEventListener('click',closeDrawer);
+  const dc=document.getElementById('drawer-close');if(dc)dc.addEventListener('click',closeDrawer);
+  const dfs=document.getElementById('drawer-fs');if(dfs)dfs.addEventListener('click',()=>{S.drawerFullscreen=!S.drawerFullscreen;r();});
+  document.querySelectorAll('[data-dtab]').forEach(el=>el.addEventListener('click',()=>{S.drawerTab=el.dataset.dtab;r();}));
+  document.querySelectorAll('[data-open-update]').forEach(el=>el.addEventListener('click',()=>{
+    const app=getApp(el.dataset.openUpdate);
+    if(app){S.updateModalApp=app;S.updateModalOpen=true;S.updateMode='manual';S.updateParseResult=null;S.updateParsing=false;r();}
+  }));
+  document.querySelectorAll('[data-field]').forEach(el=>el.addEventListener('change',()=>saveField(el)));
+  document.querySelectorAll('textarea[data-field]').forEach(el=>el.addEventListener('input',()=>saveField(el)));
+  document.querySelectorAll('[data-rem]').forEach(el=>el.addEventListener('click',()=>{
+    const app=getApp(el.dataset.app);if(!app)return;
+    const k=el.dataset.rem;const prev=app.deadlineReminders||[];
+    saveAppField(app.id,'deadlineReminders',prev.includes(k)?prev.filter(x=>x!==k):[...prev,k]);
+  }));
+  document.querySelectorAll('[data-task]').forEach(el=>el.addEventListener('click',e=>{
+    e.stopPropagation();S.doneTasks[el.dataset.task]=!S.doneTasks[el.dataset.task];save();r();
+  }));
+  document.querySelectorAll('[data-open-app]').forEach(el=>el.addEventListener('click',()=>{
+    const app=getApp(el.dataset.openApp);
+    if(app){S.selectedAppId=app.id;S.drawerOpen=true;S.drawerTab='overview';S.notifOpen=false;r();}
+  }));
+  document.querySelectorAll('[data-notif-app]').forEach(el=>el.addEventListener('click',()=>{
+    const app=getApp(el.dataset.notifApp);
+    if(app){S.selectedAppId=app.id;S.drawerOpen=true;S.drawerTab='overview';S.notifOpen=false;r();}
+  }));
+  const nb=document.getElementById('notif-btn');if(nb)nb.addEventListener('click',e=>{e.stopPropagation();S.notifOpen=!S.notifOpen;r();});
+  document.addEventListener('click',function h(e){
+    if(S.notifOpen&&!document.getElementById('notif-panel')?.contains(e.target)&&!document.getElementById('notif-btn')?.contains(e.target)){S.notifOpen=false;r();}
+    document.removeEventListener('click',h);
+  },{once:true});
+  const um=document.getElementById('upd-mask');if(um)um.addEventListener('click',e=>{if(e.target===um){S.updateModalOpen=false;r();}});
+  const uc=document.getElementById('upd-cancel');if(uc)uc.addEventListener('click',()=>{S.updateModalOpen=false;r();});
+  const us=document.getElementById('upd-save');if(us)us.addEventListener('click',submitUpdate);
+  const uai=document.getElementById('upd-ai-parse');if(uai)uai.addEventListener('click',aiParseUpdate);
+  document.querySelectorAll('[data-umode]').forEach(el=>el.addEventListener('click',()=>{S.updateMode=el.dataset.umode;r();}));
+  document.querySelectorAll('[data-upd-rem]').forEach(el=>el.addEventListener('click',()=>{
+    const k=el.dataset.updRem;const app=S.updateModalApp;if(!app)return;
+    const prev=app.deadlineReminders||[];
+    S.updateModalApp={...app,deadlineReminders:prev.includes(k)?prev.filter(x=>x!==k):[...prev,k]};r();
+  }));
+  const fab=document.getElementById('fab-btn');if(fab)fab.addEventListener('click',()=>{S.magicOpen=true;S.magicResult=null;S.magicParsing=false;r();});
+  const mm=document.getElementById('magic-mask');if(mm)mm.addEventListener('click',e=>{if(e.target===mm){S.magicOpen=false;r();}});
+  const mc=document.getElementById('magic-cancel');if(mc)mc.addEventListener('click',()=>{S.magicOpen=false;r();});
+  const mp=document.getElementById('magic-parse');if(mp)mp.addEventListener('click',aiParseMagic);
+  const mcf=document.getElementById('magic-confirm');if(mcf)mcf.addEventListener('click',confirmMagic);
+  const am=document.getElementById('apikey-mask');if(am)am.addEventListener('click',e=>{if(e.target===am){S.apiKeyModalOpen=false;r();}});
+  const ac=document.getElementById('apikey-cancel');if(ac)ac.addEventListener('click',()=>{S.apiKeyModalOpen=false;r();});
+  const as=document.getElementById('apikey-save');if(as)as.addEventListener('click',()=>{const v=document.getElementById('apikey-input')?.value?.trim();if(v){S.apiKey=v;save();}S.apiKeyModalOpen=false;r();});
+  bindSmartDD('af-resume',()=>{});
+  bindSmartDD('dr-resume',v=>{if(S.selectedAppId)saveAppField(S.selectedAppId,'resumeVersion',v);});
+  document.addEventListener('keydown',function h(e){if(e.key==='Escape'){S.drawerOpen=false;S.magicOpen=false;S.updateModalOpen=false;S.apiKeyModalOpen=false;S.notifOpen=false;r();}document.removeEventListener('keydown',h);},{once:true});
+}
+
+function bindSmartDD(id,onChange){
+  const input=document.getElementById(id);if(!input)return;
+  const dd=document.getElementById(id+'-dd');if(!dd)return;
+  input.addEventListener('focus',()=>{dd.style.display='block';});
+  input.addEventListener('blur',()=>setTimeout(()=>{dd.style.display='none';},150));
+  input.addEventListener('input',()=>{
+    const v=input.value.toLowerCase();
+    dd.querySelectorAll('.sd-item').forEach(el=>{el.style.display=el.dataset.sdval.toLowerCase().includes(v)?'block':'none';});
+    let ni=dd.querySelector('.sd-new');
+    if(input.value&&!resumeVersions().find(rv=>rv===input.value)){
+      if(!ni){ni=document.createElement('div');ni.className='sd-new';dd.appendChild(ni);}
+      ni.textContent=`+ 新建 "${input.value}"`;ni.onclick=()=>{onChange(input.value);dd.style.display='none';};
+    }else if(ni)ni.remove();
+  });
+  dd.querySelectorAll('.sd-item').forEach(el=>el.addEventListener('mousedown',()=>{input.value=el.dataset.sdval;onChange(el.dataset.sdval);dd.style.display='none';}));
+}
+
+function closeDrawer(){S.drawerOpen=false;S.drawerFullscreen=false;r();}
+
+function saveField(el){
+  const appId=el.dataset.app;if(!appId)return;
+  const field=el.dataset.field;const value=el.value;
+  if(field==='deadlineDate'||field==='deadlineTime'){
+    const app=getApp(appId);if(!app)return;
+    const date=field==='deadlineDate'?value:(app.deadline?app.deadline.slice(0,10):'');
+    const time=field==='deadlineTime'?value:(app.deadline?app.deadline.slice(11,16):'23:59');
+    if(date)saveAppField(appId,'deadline',new Date(`${date}T${time}:00`).toISOString());
+    else saveAppField(appId,'deadline',null);
+  }else if(field==='createdAt'){
+    saveAppField(appId,'createdAt',value?new Date(value).toISOString():new Date().toISOString());
+  }else{saveAppField(appId,field,value);}
+}
+function saveAppField(id,field,value){
+  S.apps=S.apps.map(a=>a.id===id?{...a,[field]:value,updatedAt:new Date().toISOString()}:a);
+  save();r();
+}
+function submitAddForm(){
+  const company=document.getElementById('af-company')?.value?.trim();if(!company)return;
+  const role=document.getElementById('af-role')?.value?.trim()||'';
+  const type=document.getElementById('af-type')?.value||'internship';
+  const stage=document.getElementById('af-stage')?.value||'applied';
+  const dateVal=document.getElementById('af-date')?.value;
+  const resumeVersion=document.getElementById('af-resume')?.value?.trim()||'';
+  const link=document.getElementById('af-link')?.value?.trim()||'';
+  const now=new Date().toISOString();
+  const created=dateVal?new Date(dateVal).toISOString():now;
+  const app={id:uid(),company,role,type,stage,stageBeforeEnd:null,deadline:null,deadlineReminders:['48h'],referral:'',resumeVersion,link,jdSummary:'',companyInfo:'',prepNotes:'',reviewNotes:'',history:[{id:uid(),timestamp:created,action:'update',fromStage:null,toStage:stage,note:'手动添加',source:'manual'}],createdAt:created,updatedAt:now};
+  S.apps.push(app);S.addFormOpen=false;S.activeStage=stage;save();r();
+}
+function submitUpdate(){
+  const app=S.updateModalApp;if(!app)return;
+  const newStage=document.getElementById('upd-stage')?.value||app.stage;
+  const dateVal=document.getElementById('upd-date')?.value;
+  const timeVal=document.getElementById('upd-time')?.value||'23:59';
+  const note=document.getElementById('upd-note')?.value?.trim()||'';
+  const now=new Date().toISOString();
+  const isT=newStage==='rejected'||newStage==='withdrawn';
+  const hist={id:uid(),timestamp:now,action:'update',fromStage:app.stage!==newStage?app.stage:null,toStage:newStage,note:note||(app.stage!==newStage?`状态更新：${LABEL[app.stage]} → ${LABEL[newStage]}`:'进度更新'),source:S.updateMode==='paste'&&S.apiKey?'ai':'manual'};
+  const deadline=dateVal?new Date(`${dateVal}T${timeVal}:00`).toISOString():app.deadline;
+  S.apps=S.apps.map(a=>a.id===app.id?{...a,stage:newStage,stageBeforeEnd:isT?a.stage:a.stageBeforeEnd,deadline,deadlineReminders:app.deadlineReminders,history:[hist,...a.history],updatedAt:now}:a);
+  S.updateModalOpen=false;S.updateModalApp=null;save();r();
+}
+async function aiParseUpdate(){
+  const text=document.getElementById('upd-paste')?.value?.trim();if(!text)return;
+  if(!S.apiKey){S.apiKeyModalOpen=true;r();return;}
+  S.updateParsing=true;r();
+  const app=S.updateModalApp;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:300,messages:[{role:'user',content:`从以下文本提取关键信息，JSON格式输出，不要额外文字。文本：${text}。当前公司：${app.company}，阶段：${LABEL[app.stage]}。JSON：{"stage":"阶段key或null","deadlineDate":"YYYY-MM-DD或null","deadlineTime":"HH:MM或null","note":"简短描述"}。阶段key：applied,oa,r1,r2,final,offer,accepted,rejected,withdrawn`}]})});
+    const data=await res.json();if(data.error)throw new Error(data.error.message);
+    const json=JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
+    S.updateParseResult=json;
+    if(json.stage){const el=document.getElementById('upd-stage');if(el)el.value=json.stage;}
+    if(json.deadlineDate){const el=document.getElementById('upd-date');if(el)el.value=json.deadlineDate;}
+    if(json.deadlineTime){const el=document.getElementById('upd-time');if(el)el.value=json.deadlineTime;}
+    if(json.note){const el=document.getElementById('upd-note');if(el)el.value=json.note;}
+  }catch(e){S.updateParseResult={error:e.message||'解析失败'};}
+  S.updateParsing=false;r();
+}
+async function aiParseMagic(){
+  const text=document.getElementById('magic-text')?.value?.trim();if(!text)return;
+  if(!S.apiKey){S.apiKeyModalOpen=true;r();return;}
+  S.magicParsing=true;r();
+  const companies=S.apps.map(a=>a.company).join(', ');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:400,messages:[{role:'user',content:`从以下文本提取申请信息，JSON格式输出，不要额外文字。文本：${text}。已有公司：${companies}。JSON：{"company":"公司名","role":"岗位名或null","stage":"阶段key","deadline":"ISO日期或null","note":"简短描述","matchedCompany":"匹配的已有公司名或null"}。阶段key：applied,oa,r1,r2,final,offer,accepted,rejected,withdrawn`}]})});
+    const data=await res.json();if(data.error)throw new Error(data.error.message);
+    S.magicResult=JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
+  }catch(e){S.magicResult={error:e.message||'解析失败'};}
+  S.magicParsing=false;r();
+}
+function confirmMagic(){
+  const res=S.magicResult;if(!res||res.error)return;
+  const now=new Date().toISOString();
+  const matched=res.matchedCompany&&S.apps.find(a=>a.company===res.matchedCompany);
+  if(matched){
+    const hist={id:uid(),timestamp:now,action:'update',fromStage:matched.stage,toStage:res.stage,note:res.note||'Magic Add 更新',source:'ai'};
+    const isT=res.stage==='rejected'||res.stage==='withdrawn';
+    S.apps=S.apps.map(a=>a.id===matched.id?{...a,stage:res.stage,stageBeforeEnd:isT?a.stage:a.stageBeforeEnd,deadline:res.deadline||a.deadline,history:[hist,...a.history],updatedAt:now}:a);
+  }else{
+    const app={id:uid(),company:res.company,role:res.role||'',type:'internship',stage:res.stage||'applied',stageBeforeEnd:null,deadline:res.deadline||null,deadlineReminders:['48h'],referral:'',resumeVersion:'',link:'',jdSummary:'',companyInfo:'',prepNotes:'',reviewNotes:'',history:[{id:uid(),timestamp:now,action:'update',fromStage:null,toStage:res.stage||'applied',note:res.note||'Magic Add 创建',source:'ai'}],createdAt:now,updatedAt:now};
+    S.apps.push(app);S.activeStage=app.stage;
+  }
+  S.magicOpen=false;S.magicResult=null;save();r();
+}
+
+r();
+</script>
+</body>
+</html>
